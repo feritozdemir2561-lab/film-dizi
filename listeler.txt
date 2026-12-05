@@ -14,6 +14,9 @@
 https://yt.alenkara.workers.dev/YouTube.m3u
 https://yt.alenkara.workers.dev/YouTube.php?ID=@EskiT%C3%BCrkFilmleri&type=Film
 https://yt.alenkara.workers.dev/YouTube.php?ID=@sevdigimsensinresmi&type=Dizi
+https://raw.githubusercontent.com/GitLatte/patr0n/refs/heads/site/lists/power-sinema.m3u
+https://antensiztv.com.tr/turktv.m3u
+
 
 
 
