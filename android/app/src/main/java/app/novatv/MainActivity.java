@@ -40,6 +40,7 @@ import androidx.media3.common.text.Cue;
 import androidx.media3.common.text.CueGroup;
 import androidx.media3.datasource.DefaultDataSource;
 import androidx.media3.datasource.DefaultHttpDataSource;
+import androidx.media3.datasource.HttpDataSource;
 import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.ExoPlayer;
@@ -79,7 +80,8 @@ public class MainActivity extends Activity {
     private String aspect = "letter";
     private int videoW = 0, videoH = 0;
     private float pixelRatio = 1f;
-    private boolean firstReady = false, triedHls = false;
+    private boolean firstReady = false, triedHls = false, triedUa = false;
+    private static final String BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
     private JSONObject lastOpen;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
@@ -210,13 +212,16 @@ public class MainActivity extends Activity {
     /* ------------------------------------------------------------------ */
     /* ExoPlayer                                                           */
     /* ------------------------------------------------------------------ */
-    private void openStream(JSONObject o, boolean forceHls) {
+    private void openStream(JSONObject o, boolean forceHls) { openStream(o, forceHls, false); }
+
+    private void openStream(JSONObject o, boolean forceHls, boolean browserUa) {
         releasePlayer();
         lastOpen = o;
         final int sess = o.optInt("sess");
         session = sess;
         firstReady = false;
         triedHls = forceHls;
+        triedUa = browserUa;
         videoW = videoH = 0;
         tracksJson = "{\"audio\":[],\"text\":[],\"video\":null}";
 
@@ -226,7 +231,7 @@ public class MainActivity extends Activity {
         int buffer = Math.max(1, o.optInt("buffer", 5));
 
         DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
-                .setUserAgent(ua.isEmpty() ? "Mozilla/5.0 (Linux; Android) NovaTV/1.0 ExoPlayer" : ua)
+                .setUserAgent(!ua.isEmpty() ? ua : browserUa ? BROWSER_UA : "Mozilla/5.0 (Linux; Android) NovaTV/1.0 ExoPlayer")
                 .setAllowCrossProtocolRedirects(true)
                 .setConnectTimeoutMs(15000)
                 .setReadTimeoutMs(20000);
@@ -309,10 +314,25 @@ public class MainActivity extends Activity {
             if (!triedHls && lastOpen != null && (error.errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED
                     || error.errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED)) {
                 final JSONObject again = lastOpen;
-                main.post(() -> openStream(again, true));
+                main.post(() -> openStream(again, true, triedUa));
                 return;
             }
-            event(sess, "error", JSONObject.quote(error.getErrorCodeName()), "0");
+            // Sunucu reddettiyse (403 vb.) bir kez de tarayıcı kimliğiyle dene
+            String detail = "";
+            Throwable c = error.getCause();
+            while (c != null && !(c instanceof HttpDataSource.InvalidResponseCodeException)) c = c.getCause();
+            if (c != null) {
+                HttpDataSource.InvalidResponseCodeException h = (HttpDataSource.InvalidResponseCodeException) c;
+                String host = (h.dataSpec != null && h.dataSpec.uri != null) ? h.dataSpec.uri.getHost() : "";
+                detail = " · HTTP " + h.responseCode + (host == null || host.isEmpty() ? "" : " · " + host);
+                if (!triedUa && lastOpen != null && lastOpen.optString("ua", "").isEmpty()) {
+                    final JSONObject again = lastOpen;
+                    final boolean hls = triedHls;
+                    main.post(() -> openStream(again, hls, true));
+                    return;
+                }
+            }
+            event(sess, "error", JSONObject.quote(error.getErrorCodeName() + detail), "0");
         }
 
         @Override
