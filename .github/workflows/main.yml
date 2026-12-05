@@ -1,0 +1,49 @@
+# Her "main" güncellemesinde Android APK'yı derler ve GitHub Releases'a koyar.
+name: Android APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: APK derle
+        working-directory: android
+        env:
+          NOVA_BUILD: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk ../NovaTV.apk
+
+      - name: Derleme çıktısı
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaTV-apk
+          path: NovaTV.apk
+
+      - name: Sürüm yayınla
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Nova TV 1.0.${{ github.run_number }}
+          body: |
+            Android TV / TV kutusu için Nova TV.
+            Doğrudan indirme: https://github.com/${{ github.repository }}/releases/latest/download/NovaTV.apk
+          files: NovaTV.apk
+          make_latest: true
