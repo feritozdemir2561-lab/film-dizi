@@ -1,0 +1,68 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'app.novatv'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "app.novatv"
+        minSdk 21
+        targetSdk 35
+        // GitHub Actions her derlemede sürüm numarasını artırır
+        versionCode Integer.parseInt(System.getenv("NOVA_BUILD") ?: "1")
+        versionName "1.0." + (System.getenv("NOVA_BUILD") ?: "0")
+    }
+
+    signingConfigs {
+        nova {
+            // Sabit anahtar: yeni sürümler eskisinin üzerine kurulabilir
+            storeFile file('../keystore/novatv.keystore')
+            storePassword 'novatv123'
+            keyAlias 'novatv'
+            keyPassword 'novatv123'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.nova
+        }
+        debug {
+            signingConfig signingConfigs.nova
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    // Arayüz Samsung sürümüyle ortak: ../../web klasörü doğrudan APK'ya girer
+    sourceSets {
+        main {
+            assets.srcDirs = ['../../web']
+        }
+    }
+
+    androidResources {
+        ignoreAssetsPattern = '!.svn:!.git:.*:!config.xml:!README.md:<dir>_*:!*~'
+    }
+
+    lint {
+        // Media3'ün "UnstableApi" uyarıları derlemeyi durdurmasın
+        disable 'UnsafeOptInUsageError'
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    def media3 = "1.5.1"
+    implementation "androidx.media3:media3-exoplayer:$media3"
+    implementation "androidx.media3:media3-exoplayer-hls:$media3"
+    implementation "androidx.media3:media3-exoplayer-dash:$media3"
+    implementation "androidx.media3:media3-datasource:$media3"
+}
