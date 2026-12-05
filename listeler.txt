@@ -12,4 +12,7 @@
 # Film Arşivim | http://ornek.com/filmler.m3u8 | film
 # http://ornek.com/baska-liste.m3u
 # iptv-org/iptv
+Ulusal Kanallar | http://site.com/liste.m3u | canli
+Film Arşivim | http://site.com/filmler.m3u | film
+http://site.com/baska-liste.m3u
 
