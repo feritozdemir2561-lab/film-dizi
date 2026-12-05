@@ -42,7 +42,8 @@ var S = (function () {
     'adv.refresh': 24,
     'adv.ghToken': '',
     'adv.epg': true,
-    'adv.epgUrl': ''
+    'adv.epgUrl': '',
+    'adv.remoteList': (typeof NOVA_REMOTE_LIST !== 'undefined' ? NOVA_REMOTE_LIST : '')
   };
   var PREFIX = 'nova.';
   var cache = {};

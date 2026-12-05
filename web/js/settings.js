@@ -64,6 +64,8 @@ Screens.settings = (function () {
       { id: 'lists', icon: 'list', name: t('set.lists'), items: [
         { k: '$playlists', type: 'action', l: t('set.manage'), d: t('pl.stats', Lib.get().live.length, Lib.get().movie.length, Lib.get().series.length) },
         { k: 'adv.refresh', type: 'select', l: t('set.refresh'), d: t('set.refreshD'), opts: [o(0, t('o.off')), o(6, t('time.hour', 6)), o(12, t('time.hour', 12)), o(24, t('time.hour', 24)), o(72, t('time.day', 3))] },
+        { k: 'adv.remoteList', type: 'text', l: t('set.remote'), d: t('set.remoteD'), ph: 'https://raw.githubusercontent.com/.../listeler.txt' },
+        { k: '$remotesync', type: 'action', l: t('set.remoteSync'), d: remoteInfo() },
         { k: 'adv.epg', type: 'toggle', l: t('set.epg'), d: t('set.epgD') },
         { k: 'adv.epgUrl', type: 'text', l: t('set.epgUrl'), d: t('set.epgUrlD'), ph: 'https://.../epg.xml.gz' },
         { k: '$epgreload', type: 'action', l: t('set.epgReload'), d: epgInfo() },
@@ -79,6 +81,13 @@ Screens.settings = (function () {
       ] },
       { id: 'about', icon: 'info', name: t('set.about'), items: aboutItems() }
     ].map(function (c) { c.items = c.items.filter(Boolean); return c; });
+  }
+
+  function remoteInfo() {
+    var st = Remote.status();
+    if (!Remote.url()) return t('o.off');
+    if (!st.ts) return t('set.remoteNever');
+    return st.error ? t('set.remoteErr', st.error) : t('set.remoteOk', st.count);
   }
 
   function aspectOpts() { return [o('letter', t('asp.letter')), o('full', t('asp.full')), o('crop', t('asp.crop')), o('origin', t('asp.origin')), o('auto', t('asp.auto'))]; }
@@ -175,6 +184,7 @@ Screens.settings = (function () {
     if (k === 'ui.lang') { App.rebuild(); return; }
     if (/^ui\.(theme|accent|anim|clock)$/.test(k)) App.applyTheme();
     if (k === 'parent.hideAdult') Lib.load(false);
+    if (k === 'adv.remoteList') Remote.sync(10000).then(function () { Lib.load(false); });
     if (k === 'adv.epgUrl' || k === 'adv.epg') { EPG.clear(); Lib.load(false); }
   }
 
@@ -211,6 +221,7 @@ Screens.settings = (function () {
       } });
     });
     else if (k === '$pinoff') UI.guard(function () { S.set('parent.pin', ''); S.set('parent.lockSettings', false); UI.toast(t('pin.removed')); rerender(); });
+    else if (k === '$remotesync') { UI.toast(t('set.remoteSyncing')); Remote.sync(10000).then(function (r) { UI.toast(r.error ? t('set.remoteErr', r.error) : t('set.remoteOk', r.count || 0)); Lib.load(false); rerender(); }); }
     else if (k === '$epgreload') { EPG.clear(); UI.toast(t('set.epgLoading')); Lib.load(false); }
     else if (k === '$clearcache') UI.confirm(t('set.clearCacheQ'), function () { Cache.clear().then(function () { UI.toast(t('set.done')); }); });
     else if (k === '$clearhist') UI.confirm(t('set.clearHistQ'), function () { Store.clearHistory(); UI.toast(t('set.done')); });

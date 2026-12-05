@@ -225,7 +225,8 @@ var App = (function () {
       });
       S.ls('seeded', 1);
     }
-    Lib.load(false);
+    // Uzaktan liste dosyasını (listeler.txt) eşitle, sonra listeleri yükle
+    Remote.sync(6000).then(function () { Lib.load(false); });
     setTimeout(function () { if (first && Lib.busy()) { hideSplash(); if (!current) go('home'); } }, 6000);
   }
 

@@ -1,6 +1,12 @@
 /* Nova TV - dil desteği (Türkçe / English) */
 var I18N = {
   tr: {
+    'pl.remote': 'Bilgisayardan / telefondan', 'pl.remoteS': 'listeler.txt ile ekle',
+    'pl.remoteHelp': 'Bilgisayarda veya telefonda şu sayfayı açın, her satıra bir liste yazıp kaydedin: {0}  —  Uygulama her açılışta dosyayı okur; sildiğiniz satırlar uygulamadan da kalkar.',
+    'pl.remoteOff': 'Uzaktan liste dosyası kapalı. Ayarlar › Listeler ve EPG bölümünden adres girin.',
+    'pl.remoteFormat1': 'Örnek: Ulusal | http://site/a.m3u | canli', 'pl.remoteFormat2': 'Tür: canli, film, dizi (boşsa otomatik)', 'pl.remoteFormat3': 'Yalnız adres veya kullanici/depo da olur',
+    'set.remote': 'Uzaktan liste dosyası', 'set.remoteD': 'Listeleri bilgisayardan yönetmek için GitHub’daki listeler.txt adresi.', 'set.remoteSync': 'Şimdi eşitle',
+    'set.remoteNever': 'Henüz eşitlenmedi', 'set.remoteOk': 'listeler.txt: {0} liste', 'set.remoteErr': 'listeler.txt okunamadı ({0})', 'set.remoteSyncing': 'listeler.txt okunuyor…',
     'app.name': 'Nova TV', 'app.exit': 'Çıkış', 'app.exitQ': 'Nova TV kapatılsın mı?', 'app.exitYes': 'Kapat',
     'nav.home': 'Ana Sayfa', 'nav.live': 'Canlı TV', 'nav.movies': 'Filmler', 'nav.series': 'Diziler', 'nav.search': 'Ara', 'nav.playlists': 'Listeler', 'nav.settings': 'Ayarlar',
     'ui.ok': 'Tamam', 'ui.cancel': 'İptal', 'ui.yes': 'Evet', 'ui.no': 'Hayır', 'ui.confirm': 'Onay', 'ui.info': 'Bilgi',
@@ -81,6 +87,12 @@ var I18N = {
     'time.now': 'az önce', 'time.min': '{0} dk', 'time.hour': '{0} saat', 'time.day': '{0} gün', 'u.sec': 'sn'
   },
   en: {
+    'pl.remote': 'From computer / phone', 'pl.remoteS': 'Add via listeler.txt',
+    'pl.remoteHelp': 'Open this page on your computer or phone, write one playlist per line and save: {0}  —  The app reads the file at every start; removed lines are removed from the app too.',
+    'pl.remoteOff': 'Remote playlist file is off. Set its address in Settings › Playlists & EPG.',
+    'pl.remoteFormat1': 'Example: National | http://site.com/list.m3u | live', 'pl.remoteFormat2': 'Type: canli/live, film/movie, dizi/series or auto', 'pl.remoteFormat3': 'A bare URL or user/repo also works',
+    'set.remote': 'Remote playlist file', 'set.remoteD': 'Address of listeler.txt on GitHub, to manage playlists from your computer.', 'set.remoteSync': 'Sync now',
+    'set.remoteNever': 'Not synced yet', 'set.remoteOk': 'listeler.txt: {0} playlists', 'set.remoteErr': 'Could not read listeler.txt ({0})', 'set.remoteSyncing': 'Reading listeler.txt…',
     'app.exit': 'Exit', 'app.exitQ': 'Close Nova TV?', 'app.exitYes': 'Close',
     'nav.home': 'Home', 'nav.live': 'Live TV', 'nav.movies': 'Movies', 'nav.series': 'Series', 'nav.search': 'Search', 'nav.playlists': 'Playlists', 'nav.settings': 'Settings',
     'ui.ok': 'OK', 'ui.cancel': 'Cancel', 'ui.yes': 'Yes', 'ui.no': 'No', 'ui.confirm': 'Confirm', 'ui.info': 'Info',

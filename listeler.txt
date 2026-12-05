@@ -1,0 +1,15 @@
+# Nova TV — listeler
+# Bu dosyaya eklediğiniz listeler, uygulama her açıldığında TV'ye kendiliğinden gelir.
+# Bir satırı silerseniz o liste uygulamadan da kalkar.
+#
+# Satır biçimi:   Ad | adres | tür
+#   tür: canli, film, dizi veya otomatik (boş bırakırsanız otomatik)
+# Yalnızca adres yazmak da yeterlidir. GitHub deposu için kullanici/depo yazabilirsiniz.
+# # ile başlayan satırlar dikkate alınmaz.
+#
+# Örnekler (başındaki # işaretini silince etkinleşir):
+# Ulusal Kanallar | http://ornek.com/ulusal.m3u | canli
+# Film Arşivim | http://ornek.com/filmler.m3u8 | film
+# http://ornek.com/baska-liste.m3u
+# iptv-org/iptv
+

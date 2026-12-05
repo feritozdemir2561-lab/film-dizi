@@ -255,7 +255,7 @@ body.nav-open #view { opacity: .45; }
 .page { position: absolute; top: 0; right: 0; bottom: 0; left: 0; padding: 60px 70px 60px; overflow: hidden; }
 .page-h h1 { font-size: 56px; margin: 0; font-weight: 800; }
 .page-h p { font-size: 23px; color: var(--dim); margin: 10px 0 0; }
-.actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; margin: 40px 0 46px; }
+.actions { display: grid; grid-template-columns: repeat(5, 1fr); gap: 26px; margin: 40px 0 46px; }
 .tile { height: 190px; border-radius: 24px; padding: 28px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; transition: var(--t); position: relative; }
 .tile .ic { position: absolute; top: 26px; left: 28px; font-size: 44px; color: var(--acc2); }
 .tile b { font-size: 26px; } .tile span { font-size: 18px; color: var(--dim); }

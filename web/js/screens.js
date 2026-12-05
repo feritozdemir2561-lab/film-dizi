@@ -536,6 +536,24 @@ var Playlists = (function () {
 
 Screens.playlists = (function () {
   var el, zone;
+  function remoteHelp() {
+    var st = Remote.status();
+    UI.select({
+      title: t('pl.remote'),
+      desc: Remote.url() ? t('pl.remoteHelp', Remote.editUrl()) : t('pl.remoteOff'),
+      options: [
+        { label: t('set.remoteSync'), sub: st.ts ? (st.error ? st.error : t('set.remoteOk', st.count)) : '', value: 'sync', icon: 'refresh' },
+        { label: t('pl.remoteFormat1'), value: 'x1', icon: 'info', disabled: true },
+        { label: t('pl.remoteFormat2'), value: 'x2', icon: 'info', disabled: true },
+        { label: t('pl.remoteFormat3'), value: 'x3', icon: 'info', disabled: true }
+      ],
+      onSelect: function (v) {
+        if (v !== 'sync') return;
+        UI.toast(t('set.remoteSyncing'));
+        Remote.sync(10000).then(function (r) { UI.toast(r.error ? t('set.remoteErr', r.error) : t('set.remoteOk', r.count || 0)); Lib.load(false); });
+      }
+    });
+  }
   function ago(ts) {
     if (!ts) return t('pl.never');
     var m = Math.round((Date.now() - ts) / 60000);
@@ -548,13 +566,14 @@ Screens.playlists = (function () {
       '<div class="tile fx" data-a="url">' + U.icon('plus') + '<b>' + t('pl.addUrl') + '</b><span>' + t('pl.addUrlS') + '</span></div>' +
       '<div class="tile fx" data-a="gh">' + U.icon('github') + '<b>' + t('pl.addGh') + '</b><span>' + t('pl.addGhS') + '</span></div>' +
       '<div class="tile fx" data-a="preset">' + U.icon('list') + '<b>' + t('pl.presets') + '</b><span>' + t('pl.presetsS') + '</span></div>' +
+      '<div class="tile fx" data-a="remote">' + U.icon('github') + '<b>' + t('pl.remote') + '</b><span>' + t('pl.remoteS') + '</span></div>' +
       '<div class="tile fx" data-a="reload">' + U.icon('refresh') + '<b>' + t('pl.reloadAll') + '</b><span>' + t('pl.stats', d.live.length, d.movie.length, d.series.length) + '</span></div></div>' +
       '<div class="sec-h">' + t('pl.mine') + ' (' + srcs.length + ')</div>' +
       (srcs.length ? '<div class="src-list">' + srcs.map(function (s) {
         return '<div class="src fx' + (s.enabled ? '' : ' off') + (s.error ? ' bad' : '') + '" data-id="' + s.id + '"><div class="src-ic">' + U.icon(s.type === 'github' ? 'github' : 'list') + '</div>' +
           '<div class="src-m"><b>' + U.esc(s.name) + '</b><span>' + U.esc(s.type === 'github' ? s.gh.owner + '/' + s.gh.repo + ' · ' + s.gh.paths.length + ' ' + t('pl.files') : s.url) + '</span>' +
           (s.error ? '<em>' + U.icon('info') + U.esc(s.error) + '</em>' : '') + '</div>' +
-          '<div class="src-r"><span class="pill">' + t('kind.' + (s.kind || 'auto')) + '</span><b>' + (s.count || 0) + '</b><small>' + t('pl.items') + ' · ' + ago(s.updated) + '</small>' +
+          '<div class="src-r">' + (s.remote ? '<span class="pill dim">listeler.txt</span>' : '') + '<span class="pill">' + t('kind.' + (s.kind || 'auto')) + '</span><b>' + (s.count || 0) + '</b><small>' + t('pl.items') + ' · ' + ago(s.updated) + '</small>' +
           (!s.enabled ? '<span class="pill dim">' + t('pl.disabled') + '</span>' : '') + '</div></div>';
       }).join('') + '</div>' : '<div class="hint-box">' + t('pl.none') + '</div>') + '</div>';
     el = view.firstChild;
@@ -563,6 +582,7 @@ Screens.playlists = (function () {
       if (a === 'url') Playlists.addUrl();
       else if (a === 'gh') Playlists.addGithub();
       else if (a === 'preset') Playlists.presets();
+      else if (a === 'remote') remoteHelp();
       else if (a === 'reload') { UI.toast(t('pl.reloading'), 4000); Lib.load(true).then(function () { UI.toast(t('pl.reloaded')); }); }
       else { var s = Store.sources().filter(function (x) { return x.id === e.getAttribute('data-id'); })[0]; if (s) Playlists.actions(s, function () { App.refresh(); }); }
     } });
